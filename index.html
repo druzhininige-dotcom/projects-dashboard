@@ -9,19 +9,34 @@
     --green: #1f8f5f;
     --amber: #c9821c;
     --violet: #6d5bd0;
-    --track: color-mix(in srgb, var(--foreground) 10%, transparent);
-    --soft: color-mix(in srgb, var(--foreground) 4%, transparent);
-    --line: var(--border, color-mix(in srgb, var(--foreground) 14%, transparent));
-    --muted: var(--muted-foreground, color-mix(in srgb, var(--foreground) 62%, transparent));
+    --fg: var(--foreground, #1c1c20);
+    --bg: var(--background, #ffffff);
+    --muted: var(--muted-foreground, #6b6f76);
+    --line: var(--border, #d9dce1);
+    --track: color-mix(in srgb, var(--fg) 10%, transparent);
+    --soft: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --fg: var(--foreground, #e8e9ec);
+      --bg: var(--background, #14161a);
+      --muted: var(--muted-foreground, #9aa0a8);
+      --line: var(--border, #2d3138);
+      --track: color-mix(in srgb, var(--fg) 15%, transparent);
+      --soft: color-mix(in srgb, var(--fg) 5%, transparent);
+    }
   }
   *{box-sizing:border-box}
   body{
-    margin:0; padding:6px 2px 28px;
-    color:var(--foreground);
+    margin:0; padding:6px 2px 28px; background:transparent;
+    color:var(--fg);
     font-family:inherit;
     line-height:1.45;
   }
   .wrap{max-width:960px; width:100%;}
+
+  body.standalone{background:var(--bg);}
+  body.standalone .wrap{padding:22px 20px 30px; margin:0 auto;}
 
   header.top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:6px 18px; margin-bottom:14px;}
   h1{margin:0; font-size:24px; font-weight:650; letter-spacing:-.01em;}
@@ -36,20 +51,20 @@
   .filters{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:18px;}
   .filters .label{font-size:12px; color:var(--muted); margin-right:2px;}
   .btn{
-    appearance:none; border:1px solid var(--line); background:transparent; color:var(--foreground);
+    appearance:none; border:1px solid var(--line); background:transparent; color:var(--fg);
     padding:5px 13px; border-radius:99px; font:inherit; font-size:13px; cursor:pointer;
     transition:background .15s, border-color .15s;
   }
   .btn:hover{background:var(--soft);}
-  .btn.on{background:var(--foreground); color:var(--background, #fff); border-color:var(--foreground);}
-  .btn.on:hover{background:var(--foreground);}
+  .btn.on{background:var(--fg); color:var(--bg); border-color:var(--fg);}
+  .btn.on:hover{background:var(--fg);}
 
   .year-block{margin-bottom:22px;}
   .year-head{display:flex; align-items:baseline; gap:10px; padding-bottom:8px; margin-bottom:12px; border-bottom:1px solid var(--line);}
   .year-head h2{margin:0; font-size:18px; font-weight:650;}
   .year-head .cnt{color:var(--muted); font-size:12px;}
   .year-head .avg{margin-left:auto; font-size:13px; color:var(--muted);}
-  .year-head .avg b{color:var(--foreground); font-weight:650;}
+  .year-head .avg b{color:var(--fg); font-weight:650;}
 
   .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:12px;}
   .card{
@@ -58,7 +73,7 @@
     position:relative; overflow:hidden;
     transition:border-color .15s, transform .15s;
   }
-  .card:hover{border-color:color-mix(in srgb, var(--foreground) 30%, transparent);}
+  .card:hover{border-color:color-mix(in srgb, var(--fg) 30%, transparent);}
   .card-top{display:flex; align-items:center; gap:8px;}
   .num{
     flex:0 0 auto; width:22px; height:22px; border-radius:7px;
@@ -90,7 +105,8 @@
 
   footer{margin-top:24px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted);}
   footer p{margin:0 0 4px;}
-  footer b{color:var(--foreground); font-weight:600;}
+  footer a{color:inherit; text-decoration:underline; text-underline-offset:2px;}
+  footer b{color:var(--fg); font-weight:600;}
 
   @media (max-width:520px){
     h1{font-size:20px;}
@@ -122,6 +138,7 @@
   <footer>
     <p><b>Проценты готовности</b> — оценка по вашему описанию на 29.12.2026: 100 — сделано, 85 и выше — почти готово, ниже 85 — в работе.</p>
     <p>Скажите, какая цифра неверна — обновлю. Данные лежат в одном списке PROJECTS внизу этого файла.</p>
+    <p>Страница на GitHub: <a href="https://github.com/druzhininige-dotcom/projects-dashboard" target="_blank" rel="noopener">github.com/druzhininige-dotcom/projects-dashboard</a></p>
   </footer>
 </div>
 
@@ -200,6 +217,10 @@ function render(year){
 }
 
 function init(){
+  const cs = getComputedStyle(document.documentElement);
+  const themed = (cs.getPropertyValue("--foreground") || getComputedStyle(document.body).getPropertyValue("--foreground")).trim();
+  if(!themed) document.body.classList.add("standalone");
+
   const now = new Date();
   const dd = String(now.getDate()).padStart(2,"0");
   const mm = String(now.getMonth()+1).padStart(2,"0");
