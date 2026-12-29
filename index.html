@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дорожная карта проектов — 2026–2027</title>
+<style>
+  :root{
+    --green: #1f8f5f;
+    --amber: #c9821c;
+    --violet: #6d5bd0;
+    --track: color-mix(in srgb, var(--foreground) 10%, transparent);
+    --soft: color-mix(in srgb, var(--foreground) 4%, transparent);
+    --line: var(--border, color-mix(in srgb, var(--foreground) 14%, transparent));
+    --muted: var(--muted-foreground, color-mix(in srgb, var(--foreground) 62%, transparent));
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:6px 2px 28px;
+    color:var(--foreground);
+    font-family:inherit;
+    line-height:1.45;
+  }
+  .wrap{max-width:960px; width:100%;}
+
+  header.top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:6px 18px; margin-bottom:14px;}
+  h1{margin:0; font-size:24px; font-weight:650; letter-spacing:-.01em;}
+  .sub{color:var(--muted); font-size:13px; margin-top:4px;}
+  .stamp{color:var(--muted); font-size:12px; white-space:nowrap;}
+
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin:0 0 16px;}
+  .kpi{border:1px solid var(--line); border-radius:12px; padding:10px 13px; background:var(--soft);}
+  .kpi .v{font-size:22px; font-weight:650; letter-spacing:-.01em; line-height:1.15;}
+  .kpi .l{font-size:12px; color:var(--muted); margin-top:2px;}
+
+  .filters{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:18px;}
+  .filters .label{font-size:12px; color:var(--muted); margin-right:2px;}
+  .btn{
+    appearance:none; border:1px solid var(--line); background:transparent; color:var(--foreground);
+    padding:5px 13px; border-radius:99px; font:inherit; font-size:13px; cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .btn:hover{background:var(--soft);}
+  .btn.on{background:var(--foreground); color:var(--background, #fff); border-color:var(--foreground);}
+  .btn.on:hover{background:var(--foreground);}
+
+  .year-block{margin-bottom:22px;}
+  .year-head{display:flex; align-items:baseline; gap:10px; padding-bottom:8px; margin-bottom:12px; border-bottom:1px solid var(--line);}
+  .year-head h2{margin:0; font-size:18px; font-weight:650;}
+  .year-head .cnt{color:var(--muted); font-size:12px;}
+  .year-head .avg{margin-left:auto; font-size:13px; color:var(--muted);}
+  .year-head .avg b{color:var(--foreground); font-weight:650;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(255px, 1fr)); gap:12px;}
+  .card{
+    border:1px solid var(--line); border-radius:14px; padding:14px 15px 13px;
+    background:var(--soft); display:flex; flex-direction:column; gap:8px;
+    position:relative; overflow:hidden;
+    transition:border-color .15s, transform .15s;
+  }
+  .card:hover{border-color:color-mix(in srgb, var(--foreground) 30%, transparent);}
+  .card-top{display:flex; align-items:center; gap:8px;}
+  .num{
+    flex:0 0 auto; width:22px; height:22px; border-radius:7px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:650; background:var(--track);
+  }
+  .badge{
+    font-size:11.5px; padding:2px 9px; border-radius:99px; white-space:nowrap;
+    border:1px solid transparent; font-weight:550;
+  }
+  .badge.done{color:var(--green); background:color-mix(in srgb, var(--green) 13%, transparent); border-color:color-mix(in srgb, var(--green) 30%, transparent);}
+  .badge.active{color:var(--amber); background:color-mix(in srgb, var(--amber) 13%, transparent); border-color:color-mix(in srgb, var(--amber) 32%, transparent);}
+  .badge.test{color:var(--violet); background:color-mix(in srgb, var(--violet) 13%, transparent); border-color:color-mix(in srgb, var(--violet) 32%, transparent);}
+
+  .card h3{margin:2px 0 0; font-size:16px; font-weight:650; line-height:1.25;}
+  .desc{margin:0; font-size:13px; color:var(--muted); min-height:34px;}
+  .pct-row{display:flex; align-items:baseline; gap:3px; margin-top:auto; padding-top:2px;}
+  .pct{font-size:26px; font-weight:650; letter-spacing:-.02em; line-height:1;}
+  .pct-sign{font-size:14px; color:var(--muted);}
+  .pct-label{margin-left:auto; font-size:11.5px; color:var(--muted);}
+  .bar{height:8px; border-radius:99px; background:var(--track); overflow:hidden;}
+  .fill{height:100%; border-radius:99px;}
+  .fill.done{background:var(--green);}
+  .fill.active{background:var(--amber);}
+  .fill.test{background:var(--violet);}
+  .next{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:flex-start;}
+  .next .dot{flex:0 0 auto; width:5px; height:5px; border-radius:50%; margin-top:5px; background:var(--muted);}
+  .next span{min-width:0;}
+
+  footer{margin-top:24px; padding-top:12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted);}
+  footer p{margin:0 0 4px;}
+  footer b{color:var(--foreground); font-weight:600;}
+
+  @media (max-width:520px){
+    h1{font-size:20px;}
+    .kpi .v{font-size:19px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Дорожная карта проектов</h1>
+      <div class="sub">2026–2027 · готовность к работе в процентах</div>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="filters" id="filters">
+    <span class="label">Показать:</span>
+    <button class="btn on" data-year="all">Все</button>
+    <button class="btn" data-year="2026">2026</button>
+    <button class="btn" data-year="2027">2027</button>
+  </div>
+
+  <div id="years"></div>
+
+  <footer>
+    <p><b>Проценты готовности</b> — оценка по вашему описанию на 29.12.2026: 100 — сделано, 85 и выше — почти готово, ниже 85 — в работе.</p>
+    <p>Скажите, какая цифра неверна — обновлю. Данные лежат в одном списке PROJECTS внизу этого файла.</p>
+  </footer>
+</div>
+
+<script>
+const PROJECTS = [
+  {year:2026, n:1, name:"Бот курсов", status:"done", badge:"Выполнен · ждёт проверки",
+   desc:"Готов к работе, ждём проверки Матвеем", pct:100, next:"Проверка Матвеем"},
+  {year:2026, n:2, name:"Бот крипто", status:"active", badge:"В работе",
+   desc:"Набираем более высокий процент вероятности сигналов", pct:60, next:"Точность сигналов — выше"},
+  {year:2026, n:3, name:"Connector — платформа для бизнеса", status:"done", badge:"Готова",
+   desc:"Платформа для бизнеса готова", pct:100, next:"Передать в использование"},
+  {year:2026, n:4, name:"Игры на ставки", status:"active", badge:"Ждём Астра 6.3",
+   desc:"Ждём подключение Астра 6.3, делаем визуал, создаём математику", pct:40, next:"Подключение Астра 6.3 · визуал · математика"},
+  {year:2026, n:5, name:"MD5", status:"active", badge:"ТЗ",
+   desc:"Для личного заработка: повышение процента, подписка и популяризация — ТЗ", pct:25, next:"ТЗ: подписка и популяризация"},
+  {year:2027, n:1, name:"Проект «Кухня»", status:"active", badge:"В работе",
+   desc:"Проектирование квартиры, мебель — делаем", pct:45, next:"Проектирование квартиры"},
+  {year:2027, n:2, name:"Connector — агент", status:"test", badge:"Тестим",
+   desc:"Почти готов, тестим", pct:85, next:"Тестирование"},
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function avg(arr){ return arr.length ? Math.round(arr.reduce((a,p)=>a+p.pct,0)/arr.length) : 0; }
+
+function renderKpis(){
+  const total = PROJECTS.length;
+  const done  = PROJECTS.filter(p=>p.pct>=100).length;
+  const near  = PROJECTS.filter(p=>p.pct>=85 && p.pct<100).length;
+  const work  = PROJECTS.filter(p=>p.pct<85).length;
+  const avgAll = avg(PROJECTS);
+  const items = [
+    [total, "проектов всего"],
+    [done, "готово"],
+    [near, "почти готово"],
+    [work, "в работе"],
+    [avgAll + "%", "средняя готовность"],
+  ];
+  $("#kpis").innerHTML = items.map(([v,l]) =>
+    `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function cardHtml(p){
+  return `<article class="card">
+    <div class="card-top">
+      <span class="num">${p.n}</span>
+      <span class="badge ${p.status}">${esc(p.badge)}</span>
+    </div>
+    <h3>${esc(p.name)}</h3>
+    <p class="desc">${esc(p.desc)}</p>
+    <div class="pct-row">
+      <span class="pct">${p.pct}</span><span class="pct-sign">%</span>
+      <span class="pct-label">готовность</span>
+    </div>
+    <div class="bar"><div class="fill ${p.status}" style="width:${Math.max(0,Math.min(100,p.pct))}%"></div></div>
+    <div class="next"><span class="dot"></span><span>${esc(p.next)}</span></div>
+  </article>`;
+}
+
+function render(year){
+  const years = [...new Set(PROJECTS.map(p=>p.year))].sort();
+  const show = years.filter(y => year === "all" || String(y) === String(year));
+  $("#years").innerHTML = show.map(y => {
+    const list = PROJECTS.filter(p=>p.year===y);
+    const avgY = avg(list);
+    return `<section class="year-block">
+      <div class="year-head">
+        <h2>${y} год</h2>
+        <span class="cnt">${list.length} ${list.length===1?"проект":(list.length<5?"проекта":"проектов")}</span>
+        <span class="avg">средняя готовность <b>${avgY}%</b></span>
+      </div>
+      <div class="grid">${list.map(cardHtml).join("")}</div>
+    </section>`;
+  }).join("");
+}
+
+function init(){
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2,"0");
+  const mm = String(now.getMonth()+1).padStart(2,"0");
+  const hh = String(now.getHours()).padStart(2,"0");
+  const mi = String(now.getMinutes()).padStart(2,"0");
+  $("#stamp").textContent = `обновлено ${dd}.${mm}.${now.getFullYear()}, ${hh}:${mi}`;
+
+  renderKpis();
+  render("all");
+
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-year]");
+    if(!b) return;
+    document.querySelectorAll("#filters .btn").forEach(x => x.classList.toggle("on", x === b));
+    render(b.dataset.year);
+  });
+}
+init();
+</script>
+</body>
+</html>
